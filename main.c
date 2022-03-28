@@ -73,7 +73,7 @@ int classification_cCode(int*points,int* centroids, int* class)
 	// print all distances
 	for (i=0; i<DATAPOINT; i++)
 	{
-		printf( "point %d = centroid 1-->%d centroid 2 -->%d , class = %d \n",i+1, d[0][i],d[1][i],class[i]) ;
+		printf( "point %d = centroid 1-->%d centroid 2 -->%d , class = %d \n",i, d[0][i],d[1][i],class[i]) ;
 	}
 	if(d1_counter>d0_counter)
 		return 1;
