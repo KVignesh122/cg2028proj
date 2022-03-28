@@ -58,19 +58,21 @@ classification:
 
 		@comparing
 		CMP R5, R6
-		ITE LE
-		ADDLE R3, #1
-		ADDGT R4, #1
+		ITE LT
+		ADDLT R3, #1
+		ADDGE R4, #1
 
-		@next loop
+		@restore c0 to R5,R6, next loop
+		LDR R5, [R1]
+		LDR R6, [R1,#4]
 		SUBS R2, #1
 		BNE loop
 
 	end:
 		CMP R3, R4
-		ITE GT
-		MOVGT R0, #0
-		MOVLE R0, #1
+		ITE GE
+		MOVGE R0, #0
+		MOVLT R0, #1
 
 @ POP / restore original register values. DO NOT save or restore R0. Why?
 		POP {R2-R12,R14}
