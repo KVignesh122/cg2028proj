@@ -9,7 +9,7 @@
 @ (c) CG2028 Teaching Team, ECE NUS, 2021
 
 @ student 1: Name: Li Xi Yuan, Matriculation No.: A0217890X
-@ student 2: Name: Vignesh Kumaravel, Matriculation No.:
+@ student 2: Name: Kumaravel Vignesh, Matriculation No.: A0218549U
 
 @Register map
 @R0 - points10 pointer, returns class
