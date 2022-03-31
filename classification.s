@@ -31,23 +31,23 @@ classification:
 		PUSH {R2-R12,R14}
 @ parameter registers need not be saved.
 @ write asm function body here
-		MOV R2, #8
+		MOV R2, #8 	@
 		MOV R3, #0
 		MOV R4, #0
-		LDR R5, [R1]
-		LDR R6, [R1,#4]
+		LDR R5, [R1] 	@
+		LDR R6, [R1,#4] 	@
 		LDR R7, [R1,#8]
 		LDR R8, [R1,#12]
 
 	loop:
 		@distance to c0
-		LDR R9, [R0], #4
+		LDR R9, [R0], #4 	@
 		LDR R10, [R0], #4
-		SUB R11, R5, R9
+		SUB R11, R5, R9 	@
 		SUB R12, R6, R10
-		MUL R11, R11
+		MUL R11, R11 	@
 		MUL R12, R12
-		ADD R5, R11, R12
+		ADD R5, R11, R12 	@
 
 		@distance to c1
 		SUB R11, R7, R9
@@ -57,7 +57,7 @@ classification:
 		ADD R6, R11, R12
 
 		@comparing
-		CMP R5, R6
+		CMP R5, R6 	@
 		ITE LT
 		ADDLT R3, #1
 		ADDGE R4, #1
@@ -65,8 +65,8 @@ classification:
 		@restore c0 to R5,R6, next loop
 		LDR R5, [R1]
 		LDR R6, [R1,#4]
-		SUBS R2, #1
-		BNE loop
+		SUBS R2, #1 	@
+		BNE loop 	@
 
 	end:
 		CMP R3, R4
