@@ -1,85 +1,64 @@
- 	.syntax unified
- 	.cpu cortex-m3
- 	.thumb
- 	.align 2
- 	.global	classification
- 	.thumb_func
-
-@ CG2028 Assignment, Sem 2, AY 2021/21
+@ CG2028 Assignment, Sem 2, AY 2021/22
 @ (c) CG2028 Teaching Team, ECE NUS, 2021
+@ Li Xi Yuan and Kumaravel Vignesh
 
-@ student 1: Name: Li Xi Yuan, Matriculation No.: A0217890X
-@ student 2: Name: Kumaravel Vignesh, Matriculation No.: A0218549U
+    .syntax unified
+    .cpu cortex-m3
+    .thumb
+    .text
+    .align 2
+    .global classification
+    .thumb_func
 
-@Register map
-@R0 - points10 pointer, returns class
-@R1 - centroid10 pointer
-@R2 - loop counter
-@R3 - d0_counter
-@R4 - d1_counter
-@R5 - c0 x, distance from c0
-@R6 - c0 y, distance from c1
-@R7 - c1 x
-@R8 - c1 y
-@R9 - current point x
-@R10 - current point y
-@R11 - (cx - point x)^2
-@R12 - (cy - point y)^2
-
+@ R0: pointer to eight (x, y) points; returns the majority class.
+@ R1: pointer to two (x, y) centroids.
+@ R2: points remaining; R3/R4: counts for classes 0/1.
+@ R5/R6: centroid 0 coordinates, reused for the two squared distances.
+@ R7/R8: centroid 1 coordinates; R9/R10: current point coordinates.
+@ R11/R12: coordinate differences and their squares.
 classification:
-@ PUSH / save (only those) registers which are modified by your function
-		PUSH {R2-R12,R14}
-@ parameter registers need not be saved.
-@ write asm function body here
-		MOV R2, #8 	@ 0x03A02008
-		MOV R3, #0
-		MOV R4, #0
-		LDR R5, [R1] 	@ 0x05115000
-		LDR R6, [R1,#4] 	@ 0x05916004
-		LDR R7, [R1,#8]
-		LDR R8, [R1,#12]
+    push {r4-r11}
+    mov r2, #8
+    mov r3, #0
+    mov r4, #0
+    ldr r5, [r1]
+    ldr r6, [r1, #4]
+    ldr r7, [r1, #8]
+    ldr r8, [r1, #12]
 
-	loop:
-		@distance to c0
-		LDR R9, [R0], #4 	@ 0x04909004
-		LDR R10, [R0], #4
-		SUB R11, R5, R9 	@ 0x0045B009
-		SUB R12, R6, R10
-		MUL R11, R11 	@ 0x0000BB1B
-		MUL R12, R12
-		ADD R5, R11, R12 	@ 0x008B500C
+.Lpoint:
+    @ Load the next coordinate pair and calculate distance to centroid 0.
+    ldr r9, [r0], #4
+    ldr r10, [r0], #4
+    sub r11, r5, r9
+    sub r12, r6, r10
+    mul r11, r11
+    mul r12, r12
+    add r5, r11, r12
 
-		@distance to c1
-		SUB R11, R7, R9
-		SUB R12, R8, R10
-		MUL R11, R11
-		MUL R12, R12
-		ADD R6, R11, R12
+    @ Calculate distance to centroid 1.
+    sub r11, r7, r9
+    sub r12, r8, r10
+    mul r11, r11
+    mul r12, r12
+    add r6, r11, r12
 
-		@comparing
-		CMP R5, R6 	@ 0x01550006
-		ITE LT
-		ADDLT R3, #1
-		ADDGE R4, #1
+    @ Equal distances go to class 1.
+    cmp r5, r6
+    ite lt
+    addlt r3, #1
+    addge r4, #1
 
-		@restore c0 to R5,R6, next loop
-		LDR R5, [R1]
-		LDR R6, [R1,#4]
-		SUBS R2, #1 	@ 0x02522001
-		BNE loop 	@ 0x18000050
+    @ Reload centroid 0 after using its registers for the distances.
+    ldr r5, [r1]
+    ldr r6, [r1, #4]
+    subs r2, #1
+    bne .Lpoint
 
-	end:
-		CMP R3, R4
-		ITE GE
-		MOVGE R0, #0
-		MOVLT R0, #1
-
-@ POP / restore original register values. DO NOT save or restore R0. Why?
-		POP {R2-R12,R14}
-@ return to C program
-		BX	LR
-
-
-@label: .word value
-
-@.lcomm label num_bytes
+    @ Equal class counts return class 0.
+    cmp r3, r4
+    ite ge
+    movge r0, #0
+    movlt r0, #1
+    pop {r4-r11}
+    bx lr
